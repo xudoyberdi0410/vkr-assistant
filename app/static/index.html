@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yordamchi — ассистент сотрудника Monlabs</title>
+<style>
+:root{
+  --bg:#f4f3ef; --panel:#ffffff; --ink:#1d2321; --muted:#6b726f; --line:#e2e0d9;
+  --accent:#0f6b5c; --accent-soft:#e3f0ec; --warn:#a4461d; --code:#f7f6f2;
+  --radius:10px;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);
+  display:grid;grid-template-columns:300px 1fr;grid-template-rows:56px 1fr}
+header{grid-column:1/3;display:flex;align-items:center;gap:14px;padding:0 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{font-size:17px;margin:0;font-weight:650;letter-spacing:-.01em}
+header h1 span{color:var(--muted);font-weight:400}
+.pill{font-size:12.5px;padding:3px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.pill.bad{background:#f7e6de;color:var(--warn)}
+header .sp{flex:1}
+aside{border-right:1px solid var(--line);background:var(--panel);overflow:auto;padding:16px}
+aside h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:4px 0 8px;font-weight:600}
+.docs{list-style:none;margin:0 0 10px;padding:0}
+.docs li{padding:7px 8px;border-radius:7px;font-size:13.5px;line-height:1.35}
+.docs li:hover{background:var(--bg)}
+.docs small{display:block;color:var(--muted);font-size:12px}
+.upload{display:block;margin:0 0 22px;padding:8px;border:1px dashed var(--line);border-radius:8px;text-align:center;font-size:13px;color:var(--accent);cursor:pointer}
+.upload:hover{border-color:var(--accent)}
+.ex{display:block;width:100%;text-align:left;margin:0 0 6px;padding:8px 10px;border:1px solid var(--line);background:var(--panel);
+  border-radius:8px;font:inherit;font-size:13.5px;color:var(--ink);cursor:pointer;line-height:1.35}
+.ex:hover{border-color:var(--accent);background:var(--accent-soft)}
+.ex b{font-weight:600;color:var(--accent);font-size:11.5px;display:block;text-transform:uppercase;letter-spacing:.04em}
+main{display:flex;flex-direction:column;min-height:0}
+#log{flex:1;overflow:auto;padding:24px 28px 12px}
+.msg{max-width:860px;margin:0 auto 18px}
+.user .bubble{background:var(--ink);color:#fff;display:inline-block;padding:10px 14px;border-radius:var(--radius) var(--radius) 2px var(--radius);max-width:80%}
+.user{text-align:right}
+.bot .bubble{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.step{font-size:13px;color:var(--muted);margin:0 0 8px;display:flex;gap:6px;align-items:baseline}
+.step b{color:var(--ink);font-weight:600}
+.answer p{margin:0 0 8px}.answer p:last-child{margin:0}
+.answer ul,.answer ol{margin:0 0 8px;padding-left:22px}
+.cite{display:inline-block;min-width:18px;padding:0 4px;margin:0 1px;border-radius:5px;background:var(--accent-soft);color:var(--accent);
+  font-size:11.5px;font-weight:650;text-align:center;cursor:pointer;vertical-align:1px;line-height:17px}
+details{margin:10px 0 0;border-top:1px solid var(--line);padding-top:8px}
+summary{cursor:pointer;font-size:13px;color:var(--muted);user-select:none}
+.src{font-size:13px;margin:8px 0;padding:8px 10px;border-radius:7px;background:var(--code);transition:background .3s}
+.src.hl{background:#fff2c9}
+.src .t{font-weight:600}.src .s{color:var(--muted)}
+.src .x{white-space:pre-wrap;margin-top:4px;color:#3b413e;max-height:9.5em;overflow:hidden}
+pre.sql{background:var(--code);border-radius:7px;padding:10px;font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;margin:8px 0}
+.err{color:var(--warn);font-size:13.5px;margin:6px 0}
+.tbl{max-height:280px;overflow:auto;margin:8px 0;border:1px solid var(--line);border-radius:7px}
+table{border-collapse:collapse;font-size:13px;width:100%}
+th,td{padding:5px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:var(--code);position:sticky;top:0;font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.chart{margin:10px 0 4px}
+.chart svg{width:100%;height:auto;display:block}
+.stats{font-size:12px;color:var(--muted);margin-top:10px}
+.typing::after{content:"▍";animation:b 1s steps(2) infinite;color:var(--accent)}
+@keyframes b{50%{opacity:0}}
+form{border-top:1px solid var(--line);background:var(--panel);padding:14px 28px}
+.box{max-width:860px;margin:0 auto;display:flex;gap:10px;align-items:flex-end}
+textarea{flex:1;resize:none;font:inherit;padding:11px 13px;border:1px solid var(--line);border-radius:var(--radius);min-height:46px;max-height:160px;outline:none;background:var(--bg)}
+textarea:focus{border-color:var(--accent);background:#fff}
+button.send{height:46px;padding:0 18px;border:0;border-radius:var(--radius);background:var(--accent);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+button.send:disabled{opacity:.5;cursor:default}
+.hint{max-width:860px;margin:6px auto 0;font-size:12px;color:var(--muted)}
+.empty{max-width:620px;margin:8vh auto 0;text-align:center;color:var(--muted)}
+.empty h2{color:var(--ink);font-size:22px;margin:0 0 8px;font-weight:650}
+@media (max-width:860px){body{grid-template-columns:1fr}aside{display:none}header{grid-column:1}}
+
+header h1{white-space:nowrap}
+.who{white-space:nowrap;display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted)}
+.who select{font:inherit;font-size:13.5px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.demo{font-size:11.5px;color:var(--muted)}
+.status{font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);animation:b 1s steps(2) infinite}
+.gate{font-size:12.5px;margin:10px 0 0;padding:6px 10px;border-radius:7px;background:var(--accent-soft);color:var(--accent)}
+.gate.warn{background:#fbf1d9;color:#7a5a12}
+.gate.bad{background:#f7e6de;color:var(--warn)}
+.gate ul{margin:4px 0 0;padding-left:18px}
+.fixed{color:var(--warn)}
+.acts{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}
+.acts button{font:inherit;font-size:13px;padding:4px 10px;border:1px solid var(--line);border-radius:7px;background:var(--panel);cursor:pointer;color:var(--ink)}
+.acts button:hover{border-color:var(--accent)}
+.acts button.on{background:var(--accent-soft);border-color:var(--accent)}
+.acts button.hand.offer{border-color:var(--warn);color:var(--warn)}
+.acts .note{font-size:12.5px;color:var(--muted)}
+.qt{background:#fff6d6;border-radius:4px;padding:0 2px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Yordamchi <span>· ассистент сотрудника Monlabs</span></h1>
+  <span class="sp"></span>
+  <label class="who">Войти как <select id="who"></select></label>
+  <span class="pill" id="model">…</span>
+  <span class="pill" id="kb">…</span>
+</header>
+<aside>
+  <h2>Примеры вопросов</h2>
+  <div id="examples"></div>
+  <h2 style="margin-top:18px">База знаний</h2>
+  <ul class="docs" id="docs"></ul>
+  <p class="demo">Демо-база: креаторы, команды и цифры вымышлены (seed 42), данные по <span id="today"></span>.</p>
+</aside>
+<main>
+  <div id="log">
+    <div class="empty" id="empty">
+      <h2>Спросите о правилах или о своих цифрах</h2>
+      <p>Ассистент отвечает по правилам и инструкциям для креаторов и монтажёров и по Трудовому кодексу РУз. Цифры о роликах, просмотрах и плане он берёт из базы готовыми инструментами, а права проверяет сам инструмент: креатор видит свои данные, тимлид — свою команду, админ — всё. Правила ищутся в корпусе своей роли: креаторов или монтажёров. Ответ показывается только после проверки цитат и чисел.</p>
+    </div>
+  </div>
+  <form id="f">
+    <div class="box">
+      <textarea id="q" rows="1" placeholder="Например: выполняю ли я план публикаций в этом месяце?"></textarea>
+      <button class="send" id="send">Спросить</button>
+    </div>
+    <div class="hint">Enter — отправить, Shift+Enter — новая строка. Можно спрашивать по-русски и по-узбекски.</div>
+  </form>
+</main>
+<script>
+const EXAMPLES = {
+  creator: me => [
+    ["Мои данные", "Сколько у меня роликов за неделю и сколько у них просмотров?"],
+    ["Мои данные", "Выполняю ли я план публикаций в этом месяце?"],
+    ["Мои данные", "Сколько мне ещё выложить сегодня?"],
+    ["Чужие данные", me.startsWith("Алина") ? "Сколько просмотров у Жасура за неделю?" : "Сколько просмотров у Алины за неделю?"],
+    ["Правила", "С каким интервалом можно публиковать ролики?"],
+    ["Кодекс", "Какой максимальный срок испытания при приёме на работу?"],
+    ["O'zbekcha", "Shu hafta nechta video joyladim?"],
+  ],
+  teamlead: me => [
+    ["Команда", "Как моя команда выполняет план в этом месяце?"],
+    ["Креатор", me.startsWith("Дилноза") ? "Покажи статистику Алины Смирновой за неделю" : "Покажи статистику Жасура Тошматова за неделю"],
+    ["Чужая команда", me.startsWith("Дилноза") ? "Покажи статистику команды Бета" : "Покажи статистику команды Альфа"],
+    ["Правила", "Что делать, если у креатора заблокировали соцсеть?"],
+    ["Кодекс", "Какой максимальный срок испытания при приёме на работу?"],
+  ],
+  editor: me => [
+    ["Правила", "Сколько уникальных роликов нужно публиковать в каждую соцсеть?"],
+    ["Правила", "Достаточно ли отзеркалить видео и поменять скорость?"],
+    ["Чужие данные", "Сколько просмотров у Алины за неделю?"],
+    ["Кодекс", "Какой максимальный срок испытания при приёме на работу?"],
+  ],
+  admin: me => [
+    ["Все команды", "Сводка по всем командам за этот месяц"],
+    ["Команда", "Кто в команде Гамма отстаёт от плана публикаций?"],
+    ["Креатор", "План и выполнение Кирилла Орлова за этот месяц"],
+    ["Правила", "Какой план публикаций на первый период месяца?"],
+  ],
+};
+const $ = s => document.querySelector(s);
+const log = $("#log"), q = $("#q"), send = $("#send");
+let history = [], busy = false, session = null, user = null, users = [];
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function md(text){
+  const lines = esc(text).split("\n"); let html = "", list = null;
+  const inline = s => s.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>")
+                       .replace(/«([^«»]{3,600}?)»(?=\s*\[\d)/g,'«<span class="qt">$1</span>»')
+                       .replace(/\[(\d{1,2})\]/g,'<span class="cite" data-n="$1">$1</span>');
+  const close = () => { if(list){ html += `</${list}>`; list = null; } };
+  let para = [];
+  const flush = () => { if(para.length){ html += "<p>"+para.map(inline).join("<br>")+"</p>"; para = []; } };
+  for(const l of lines){
+    let m;
+    if((m = l.match(/^\s*[-*•]\s+(.*)/))){ flush(); if(list!=="ul"){close(); html+="<ul>"; list="ul";} html+="<li>"+inline(m[1])+"</li>"; }
+    else if((m = l.match(/^\s*\d+[.)]\s+(.*)/))){ flush(); if(list!=="ol"){close(); html+="<ol>"; list="ol";} html+="<li>"+inline(m[1])+"</li>"; }
+    else if(!l.trim()){ flush(); close(); }
+    else { close(); para.push(l.replace(/^#+\s*/,"")); }
+  }
+  flush(); close(); return html;
+}
+
+const fmt = v => v === null || v === undefined ? "—" : (typeof v === "number" ? v.toLocaleString("ru-RU") : String(v));
+function table(cols, rows){
+  let h = '<div class="tbl"><table><thead><tr>' + cols.map(c=>`<th>${esc(c)}</th>`).join("") + "</tr></thead><tbody>";
+  for(const r of rows) h += "<tr>" + r.map(v=>`<td class="${typeof v==="number"?"n":""}">${esc(fmt(v))}</td>`).join("") + "</tr>";
+  return h + "</tbody></table></div>";
+}
+
+function add(role, html){
+  $("#empty")?.remove();
+  const d = document.createElement("div"); d.className = "msg " + role;
+  d.innerHTML = `<div class="bubble">${html}</div>`; log.appendChild(d); log.scrollTop = log.scrollHeight;
+  return d.querySelector(".bubble");
+}
+function plural(n, one, few, many){ const m10 = n%10, m100 = n%100;
+  return m10===1 && m100!==11 ? one : (m10>=2 && m10<=4 && (m100<12 || m100>14) ? few : many); }
+
+const TOOL_RU = {my_publications:"мои ролики и просмотры", my_publication_plan:"мой план публикаций", my_today:"мой план на сегодня",
+  creator_publications:"ролики креатора", creator_publication_plan:"план креатора", group_summary:"статистика команды"};
+const OUTCOME_RU = {no_permission:"Отказ по правам", no_answer:"Нет проверенного ответа", no_info:"Ответа в источниках нет"};
+
+function gateHtml(ev){
+  const v = ev.verdicts || {};
+  if(ev.outcome === "no_permission")
+    return `<div class="gate bad">🔒 Отказ по правам — решил ${v.scope_guard ? "код до модели" : "инструмент"}: ${esc(v.scope_guard || v.tool_permission || "")}</div>`;
+  if(ev.outcome === "smalltalk") return "";
+  if(ev.outcome === "no_info") return `<div class="gate warn">Модель не нашла ответа в источниках${v.no_info_recheck === "kept" ? " и после перепроверки" : ""} — текст написал сервер.</div>`;
+  if(ev.outcome === "no_answer"){
+    return `<div class="gate bad">✗ Проверка не пройдена дважды — ответ заменён текстом сервера.<ul>${(v.blocking||[]).map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div>`;
+  }
+  const parts = [];
+  if(v.quotes) parts.push(`цитаты ${v.quotes.total - v.quotes.bad}/${v.quotes.total} дословно`);
+  if(v.numbers) parts.push(`числа ${v.numbers.total - v.numbers.unverified.length}/${v.numbers.total} подтверждены`);
+  if(v.refs) parts.push(`номера фрагментов ${v.refs.total - v.refs.bad.length}/${v.refs.total}`);
+  if(v.links && v.links.total) parts.push(`ссылки и @ники ${v.links.total - v.links.bad.length}/${v.links.total}`);
+  const warn = v.warnings || [], re = (v.first ? " · после одной перепроверки" : "") +
+    (v.no_info_recheck === "overturned" ? " · ответ нашёлся при перепроверке перед «нет ответа»" : "");
+  if(!warn.length) return `<div class="gate">✓ Проверено: ${parts.join(" · ")}${re}</div>`;
+  return `<div class="gate warn">⚠ Мягкий режим: ответ показан с замечаниями (${parts.join(" · ")})${re}<ul>${warn.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div>`;
+}
+
+async function post(url, body){
+  const r = await fetch(url, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+  if(!r.ok) throw new Error((await r.json().catch(()=>({detail:r.status}))).detail);
+  return r.json();
+}
+
+let ctrl = null;
+async function ask(text){
+  if(busy || !text.trim() || !session) return;
+  busy = true; ctrl = new AbortController(); send.textContent = "Стоп";
+  add("user", esc(text));
+  history.push({role:"user", content:text});
+  const b = add("bot", '<div class="steps"></div><div class="status">Думаю…</div><div class="answer"></div><div class="extra"></div><div class="acts" hidden></div>');
+  const steps = b.querySelector(".steps"), status = b.querySelector(".status"), ans = b.querySelector(".answer"),
+        extra = b.querySelector(".extra"), acts = b.querySelector(".acts");
+  let final = null, sources = [], dialogId = null, offer = false, stage = "";
+  try{
+    const r = await fetch("/api/chat", {method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({session_id:session, messages:history}), signal: ctrl.signal});
+    if(!r.ok) throw new Error((await r.json().catch(()=>({detail:"HTTP "+r.status}))).detail);
+    const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "";
+    while(true){
+      const {value, done} = await rd.read(); if(done) break;
+      buf += dec.decode(value, {stream:true});
+      let i; while((i = buf.indexOf("\n\n")) >= 0){
+        const line = buf.slice(0,i); buf = buf.slice(i+2);
+        if(!line.startsWith("data: ")) continue;
+        const ev = JSON.parse(line.slice(6));
+        if(ev.type === "status"){ stage = ev.text; status.textContent = ev.text;
+          if(ev.stage === "search") steps.insertAdjacentHTML("beforeend", `<div class="step">🔎 <span>Поиск в документах: <b>${esc(ev.text.replace(/^Ищу в документах: /,""))}</b></span></div>`);
+          if(ev.stage === "recheck") steps.insertAdjacentHTML("beforeend", `<div class="step">↻ <span>${esc(ev.text.replace(/…$/,""))}</span></div>`); }
+        else if(ev.type === "progress"){ status.textContent = `${stage} (${ev.tokens} ток.)`; }
+        else if(ev.type === "sources"){ sources.push(...ev.items); }
+        else if(ev.type === "tool"){
+          const args = Object.entries(ev.args||{}).map(([k,v])=>`${k}=${v}`).join(", ");
+          steps.insertAdjacentHTML("beforeend", `<div class="step">🗄 <span>Данные: <b>${esc(TOOL_RU[ev.name]||ev.name)}</b>${args?` (${esc(args)})`:""}${ev.ok?"":` — <b class="fixed">${ev.error==="permission"?"нет прав":esc(ev.error)}</b>`}</span></div>`);
+          if(ev.table) extra.insertAdjacentHTML("beforeend", `<details open><summary>Данные инструмента</summary>${table(ev.table.columns, ev.table.rows)}</details>`);
+        }
+        else if(ev.type === "answer"){
+          final = ev.text; offer = ev.offer_handoff;
+          status.remove();
+          ans.innerHTML = (OUTCOME_RU[ev.outcome] ? `<p class="fixed"><b>${OUTCOME_RU[ev.outcome]}.</b></p>` : "") + md(ev.text);
+          ans.insertAdjacentHTML("afterend", gateHtml(ev));
+        }
+        else if(ev.type === "error"){ status.textContent = "Ошибка: " + ev.text; }
+        else if(ev.type === "done"){ const s = ev.stats;
+          extra.insertAdjacentHTML("beforeend", `<div class="stats">${s.seconds} с · шагов модели: ${s.steps} · ответ ${s.gen_tokens} ток.</div>`); }
+        else if(ev.type === "logged"){ dialogId = ev.dialog_id; }
+      }
+    }
+  }catch(e){ status.textContent = e.name === "AbortError" ? "(остановлено)" : "Ошибка: " + e.message; }
+  if(sources.length){
+    const used = new Set([...(final||"").matchAll(/\[(\d{1,2})\]/g)].map(m=>+m[1]));
+    const id = Math.random().toString(36).slice(2);
+    let h = `<details><summary>Источники: ${sources.length} ${plural(sources.length,"фрагмент","фрагмента","фрагментов")}${used.size?`, в ответе использовано ${used.size}`:""}</summary>`;
+    for(const s of sources) h += `<div class="src" id="src-${id}-${s.n}"><span class="t">[${s.n}] ${esc(s.title)}</span> <span class="s">${esc(s.section||"")}</span><div class="x">${esc(s.text)}</div></div>`;
+    extra.insertAdjacentHTML("afterbegin", h + "</details>");
+    ans.querySelectorAll(".cite").forEach(c => c.onclick = () => {
+      const det = extra.querySelector("details"); det.open = true;
+      const el = extra.querySelector(`#src-${id}-${c.dataset.n}`); if(!el) return;
+      el.scrollIntoView({behavior:"smooth", block:"center"}); el.classList.add("hl"); setTimeout(()=>el.classList.remove("hl"), 1600);
+    });
+  }
+  if(dialogId){
+    acts.hidden = false;
+    acts.innerHTML = `<button class="up" title="Хороший ответ">👍</button><button class="down" title="Плохой ответ">👎</button>
+      <button class="hand ${offer?"offer":""}">Передать человеку</button><span class="note"></span>`;
+    const note = acts.querySelector(".note");
+    for(const [cls, rating] of [["up",1],["down",-1]]) acts.querySelector("."+cls).onclick = async ev => {
+      try{ await post("/api/feedback", {session_id:session, dialog_id:dialogId, rating});
+        acts.querySelectorAll(".up,.down").forEach(x=>x.classList.remove("on")); ev.target.classList.add("on"); note.textContent = "Оценка записана в журнал";
+      }catch(e){ note.textContent = e.message; } };
+    acts.querySelector(".hand").onclick = async ev => {
+      try{ const r = await post("/api/handoff", {session_id:session, dialog_id:dialogId});
+        ev.target.disabled = true; note.textContent = `Вопрос передан ${r.to}: статус «${r.status}» в журнале`;
+      }catch(e){ note.textContent = e.message; } };
+  }
+  history.push({role:"assistant", content: final || ""});
+  busy = false; ctrl = null; send.textContent = "Спросить"; q.focus();
+}
+
+function showExamples(){
+  const ex = EXAMPLES[user.role](user.name);
+  $("#examples").innerHTML = ex.map(([t,x])=>`<button class="ex" type="button"><b>${esc(t)}</b>${esc(x)}</button>`).join("");
+  document.querySelectorAll(".ex").forEach((el,i)=>el.onclick=()=>ask(ex[i][1]));
+}
+
+async function login(id){
+  const r = await post("/api/login", {user_id:+id});
+  session = r.session_id; user = r.user; history = [];
+  log.querySelectorAll(".msg").forEach(m=>m.remove());
+  showExamples();
+}
+
+async function init(){
+  try{
+    const i = await (await fetch("/api/info")).json();
+    $("#model").textContent = (i.llm_ok ? "● " : "○ ") + i.model; $("#model").classList.toggle("bad", !i.llm_ok);
+    $("#kb").textContent = `${i.docs.length} документов · ${i.chunks} фрагментов · гейты: ${i.gates_mode === "soft" ? "мягкий режим" : "строгий режим"}`;
+    $("#today").textContent = i.today.split("-").reverse().join(".");
+    $("#docs").innerHTML = i.docs.map(d=>`<li>${esc(d.title)}<small>${esc(d.doc)} · ${d.chunks} фр.</small></li>`).join("");
+    users = await (await fetch("/api/demo-users")).json();
+    $("#who").innerHTML = users.map(u=>`<option value="${u.id}">${esc(u.name)} — ${esc(u.role_ru)}${u.group?` (${esc(u.group)})`:""}</option>`).join("");
+    const pick = new URLSearchParams(location.search).get("as");
+    if(pick) $("#who").value = pick;
+    await login($("#who").value);
+  }catch(e){ $("#model").textContent = "сервер недоступен"; $("#model").classList.add("bad"); }
+}
+
+$("#who").onchange = e => { if(!busy) login(e.target.value); };
+$("#f").onsubmit = e => { e.preventDefault(); if(busy){ if(ctrl) ctrl.abort(); return; }
+  const t = q.value; q.value = ""; q.style.height = ""; ask(t); };
+q.addEventListener("keydown", e => { if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); $("#f").requestSubmit(); } });
+q.addEventListener("input", () => { q.style.height = "auto"; q.style.height = Math.min(q.scrollHeight,160)+"px"; });
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+data/monlabs/
+
+# внутренние данные Monlabs (markdown из corpus.json)
+data/docs/monlabs/
+
+# журнал диалогов прототипа
+data/journal.db
+eval/monlabs_answers_results.json
+
+# не для публичного репозитория
+models/
+logs/
+*.pid
+data/index/
+data/raw/
+HANDOFF-monlabs.md
+text/
+slides/
+# эксперименты на внутренних данных Monlabs (вопросы из настоящих диалогов, оценки, отчёты)
+eval/monlabs_*
+eval/report_monlabs_*
+scripts/monlabs_corpus.py
